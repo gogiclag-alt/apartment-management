@@ -1,0 +1,60 @@
+version: '3.8'
+
+services:
+  oracle:
+    image: gvenzl/oracle-xe:21-slim
+    container_name: apartment-oracle
+    environment:
+      - ORACLE_PASSWORD=StrongPassword123!
+      - ORACLE_DATABASE=XE
+    ports:
+      - "1521:1521"
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+    healthcheck:
+      test: ["CMD", "sqlplus", "-L", "sys/StrongPassword123!@XE as sysdba", "@healthcheck.sql"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 5m
+    networks:
+      - apartment-network
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: apartment-api
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__OracleDb=Host=oracle;Port=1521;ServiceName=XE;User Id=apartment_user;Password=StrongPassword123!;
+      - Jwt__Key=YourSuperSecretJwtSigningKeyThatIsAtLeast32CharactersLong!
+      - Jwt__Issuer=ApartmentManagement
+      - Jwt__Audience=ApartmentManagementClients
+      - Jwt__ExpiryInMinutes=1440
+      - Email__Host=smtp.example.com
+      - Email__Port=587
+      - Email__EnableSsl=true
+      - Email__UserName=your-email@example.com
+      - Email__Password=your-email-password
+      - Email__FromEmail=noreply@apartmentmanagement.com
+      - Email__FromName=Apartment Management
+      - SeedDatabase=true
+    ports:
+      - "5000:80"
+      - "5001:443"
+    depends_on:
+      oracle:
+        condition: service_healthy
+    volumes:
+      - uploads:/app/wwwroot/uploads
+    networks:
+      - apartment-network
+
+networks:
+  apartment-network:
+    driver: bridge
+
+volumes:
+  oracle-data:
+  uploads:

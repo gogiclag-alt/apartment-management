@@ -1,0 +1,66 @@
+version: '3.8'
+
+networks:
+  apartment-net:
+    driver: bridge
+
+volumes:
+  uploads:
+
+services:
+  server:
+    build:
+      context: src/Server
+      dockerfile: Dockerfile
+    container_name: apartment-server
+    restart: unless-stopped
+    ports:
+      - "5000:8080"
+    environment:
+      ConnectionStrings__Oracle: "Data Source=/app/app.db"
+      JWT__Key: ${JWT_KEY:-YourSuperSecretKey123!ChangeInProduction}
+      JWT__Issuer: ${JWT_ISSUER:-ApartmentManagement}
+      JWT__Audience: ${JWT_AUDIENCE:-ApartmentManagementClients}
+      Smtp__Host: ${SMTP_HOST:-smtp.example.com}
+      Smtp__Port: ${SMTP_PORT:-587}
+      Smtp__Username: ${SMTP_USERNAME:-}
+      Smtp__Password: ${SMTP_PASSWORD:-}
+      Smtp__EnableSsl: ${SMTP_ENABLE_SSL:-true}
+      Smtp__FromName: ${SMTP_FROM_NAME:-Apartment Management}
+      Smtp__FromEmail: ${SMTP_FROM_EMAIL:-noreply@example.com}
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      Logging__LogLevel__Default: ${LOG_LEVEL:-Information}
+      SeedDatabase: "true"
+    volumes:
+      - uploads:/app/wwwroot/uploads
+    networks:
+      - apartment-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  client:
+    build:
+      context: src/Client
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: https://quiet-lies-sneeze.loca.lt
+    container_name: apartment-client
+    restart: unless-stopped
+    depends_on:
+      - server
+    ports:
+      - "3000:80"
+    environment:
+      VITE_API_URL: https://quiet-lies-sneeze.loca.lt
+    networks:
+      - apartment-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s

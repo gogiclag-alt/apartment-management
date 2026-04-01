@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apartment Management API</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 { color: #333; }
+        .endpoint {
+            background: #f8f9fa;
+            padding: 10px;
+            margin: 10px 0;
+            border-left: 3px solid #007bff;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+        .auth { color: #d9534f; }
+        .public { color: #5cb85c; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Apartment Management API</h1>
+        <p>The API is running. Use the endpoints below to interact with the system.</p>
+
+        <h2>Authentication</h2>
+        <div class="endpoint auth">
+            <strong>POST</strong> /api/auth/register - Register new user
+        </div>
+        <div class="endpoint auth">
+            <strong>POST</strong> /api/auth/login - Login and get JWT token
+        </div>
+
+        <h2>Apartments</h2>
+        <div class="endpoint public">
+            <strong>GET</strong> /api/apartments - Get all apartments (with pagination)
+        </div>
+        <div class="endpoint public">
+            <strong>GET</strong> /api/apartments/available - Get available apartments
+        </div>
+        <div class="endpoint auth">
+            <strong>GET</strong> /api/apartments/{id} - Get apartment by ID
+        </div>
+        <div class="endpoint auth">
+            <strong>POST</strong> /api/apartments - Create apartment (Admin/Manager only)
+        </div>
+        <div class="endpoint auth">
+            <strong>PUT</strong> /api/apartments/{id} - Update apartment (Admin/Manager only)
+        </div>
+        <div class="endpoint auth">
+            <strong>DELETE</strong> /api/apartments/{id} - Delete apartment (Admin/Manager only)
+        </div>
+        <div class="endpoint auth">
+            <strong>POST</strong> /api/apartments/{id}/photos - Upload photos (Admin/Manager only)
+        </div>
+
+        <h2>Tenants</h2>
+        <div class="endpoint public">
+            <strong>GET</strong> /api/tenants - Get all tenants
+        </div>
+        <div class="endpoint auth">
+            <strong>GET</strong> /api/tenants/{id} - Get tenant by ID
+        </div>
+        <div class="endpoint auth">
+            <strong>POST</strong> /api/tenants - Create tenant (Admin/Manager only)
+        </div>
+        <div class="endpoint auth">
+            <strong>PUT</strong> /api/tenants/{id} - Update tenant (Admin/Manager only)
+        </div>
+        <div class="endpoint auth">
+            <strong>DELETE</strong> /api/tenants/{id} - Delete tenant (Admin/Manager only)
+        </div>
+        <div class="endpoint auth">
+            <strong>GET</strong> /api/tenants/expiring - Get tenants with expiring leases
+        </div>
+
+        <h2>Users</h2>
+        <div class="endpoint auth">
+            <strong>GET</strong> /api/users - Get all users (Admin only)
+        </div>
+        <div class="endpoint auth">
+            <strong>GET</strong> /api/users/{id} - Get user by ID (Admin only)
+        </div>
+        <div class="endpoint auth">
+            <strong>POST</strong> /api/users - Create user (Admin only)
+        </div>
+        <div class="endpoint auth">
+            <strong>PUT</strong> /api/users/{id} - Update user (Admin only)
+        </div>
+        <div class="endpoint auth">
+            <strong>DELETE</strong> /api/users/{id} - Delete user (Admin only)
+        </div>
+
+        <h2>Audit Logs</h2>
+        <div class="endpoint auth">
+            <strong>GET</strong> /api/auditlogs - Get audit logs (Admin/Manager only)
+        </div>
+        <div class="endpoint auth">
+            <strong>GET</strong> /api/auditlogs/{id} - Get audit log by ID (Admin/Manager only)
+        </div>
+
+        <h2>Health Check</h2>
+        <div class="endpoint public">
+            <strong>GET</strong> /health - Application health status
+        </div>
+    </div>
+</body>
+</html>
