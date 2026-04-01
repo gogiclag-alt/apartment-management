@@ -1,7 +1,7 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import { storage } from '../utils/storage';
 
-const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
+const baseUrl = 'https://apt-mgmt-prod.loca.lt/api';
 
 export const api = createApi({
   reducerPath: 'api',
@@ -25,7 +25,7 @@ export const api = createApi({
     'User',
     'Dashboard',
   ],
-  endpoints: () => ({}), // Will be defined in separate files
+  endpoints: () => ({}),
 });
 
 export const { useMutation, useQuery, util } = api;
