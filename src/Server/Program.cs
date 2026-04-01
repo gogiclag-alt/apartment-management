@@ -5,6 +5,7 @@ using ApartmentManagement.Data;
 using ApartmentManagement.Middleware;
 using ApartmentManagement.Models;
 using ApartmentManagement.Services;
+using ApartmentManagement.Utilities; // Added for PasswordHasher
 using FluentValidation;
 using FluentValidation.AspNetCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -177,6 +178,17 @@ builder.Services.Configure<FormOptions>(options =>
     options.MultipartBodyLengthLimit = 50 * 1024 * 1024; // 50 MB
 });
 
+// CORS — allow frontend on here.now and local development
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAll", policy =>
+    {
+        policy.AllowAnyOrigin()
+              .AllowAnyMethod()
+              .AllowAnyHeader();
+    });
+});
+
 var app = builder.Build();
 
 // Middleware
@@ -194,6 +206,8 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
+app.UseCors("AllowAll"); // Enable CORS for frontend on here.now
+
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -202,6 +216,27 @@ app.UseMiddleware<ExceptionMiddleware>();
 
 // Controllers
 app.MapControllers();
+
+// Seed endpoint (for initial setup)
+app.MapPost("/api/seed", async (AppDbContext db) =>
+{
+    // Seed admin user if not exists
+    if (!await db.Users.AnyAsync(u => u.Email == "admin@gogi.com"))
+    {
+        var admin = new User
+        {
+            Username = "admin",
+            Email = "admin@gogi.com",
+            PasswordHash = PasswordHasher.Hash("AdminPass123!"),
+            Role = UserRole.Admin,
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = DateTime.UtcNow
+        };
+        db.Users.Add(admin);
+        await db.SaveChangesAsync();
+    }
+    return Results.Ok(new { message = "Database seeded successfully" });
+});
 
 // Health Check Endpoint
 app.MapHealthChecks("/health");
